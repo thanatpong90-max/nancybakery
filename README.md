@@ -15,7 +15,7 @@
    ```
 
 3. เปิด **SQL Editor** ใน Supabase แล้ววางและรันเนื้อหาไฟล์ `supabase-setup.sql` ตารางเมนู, สิทธิ์ Row Level Security, bucket สำหรับรูป และเมนูตัวอย่าง 8 รายการจะถูกตั้งค่าให้
-4. ใน Supabase ไปที่ **Authentication → Users → Add user** สร้างบัญชีอีเมลและรหัสผ่านของเจ้าของร้าน แล้วคัดลอก User UID
+4. ใน Supabase ไปที่ **Authentication → Users → Add user → Send invitation** แล้วส่งคำเชิญไปยังอีเมลเจ้าของร้าน เมื่อเปิดลิงก์เชิญ ระบบหลังบ้านจะแจ้งให้ตั้งรหัสผ่าน
 5. ใน **SQL Editor** รันคำสั่งนี้ โดยแทน UID ด้วย User UID ของเจ้าของร้าน:
 
    ```sql
