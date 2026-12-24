@@ -40,6 +40,113 @@
         <button class="button button-primary" type="submit">เข้าสู่ระบบ <span>↗</span></button>
         <p class="form-message" id="login-message" role="status"></p>
       </form>
+      <form class="admin-login-form" id="password-setup-form" hidden>
+        <h2>ตั้งรหัสผ่านเจ้าของร้าน</h2>
+        <p>ตั้งรหัสผ่านเพื่อใช้เข้าสู่ระบบหลังบ้านในครั้งต่อไป</p>
+        <label for="new-password">รหัสผ่านใหม่</label>
+        <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+        <label for="confirm-password">ยืนยันรหัสผ่าน</label>
+        <input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="button button-primary" id="save-password" type="submit">บันทึกรหัสผ่าน <span>↗</span></button>
+        <p class="form-message" id="password-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="admin-dashboard" id="dashboard" hidden>
+      <div class="dashboard-heading">
+        <div><span class="eyebrow"><i></i> MENU MANAGEMENT</span><h1>จัดการเมนูขนม <span>♡</span></h1><p>เมนูที่เปิดขายจะแสดงบนหน้าเว็บไซต์โดยอัตโนมัติ</p></div>
+        <button class="button button-outline" id="sign-out" type="button">ออกจากระบบ</button>
+      </div>
+      <div class="admin-layout">
+        <section class="admin-card product-editor">
+          <div class="admin-card-heading"><h2 id="editor-title">เพิ่มเมนูใหม่</h2><span class="editor-mark">✿</span></div>
+          <form id="product-form">
+            <input id="product-id" type="hidden">
+            <label for="product-name">ชื่อขนม <span>*</span></label>
+            <input id="product-name" maxlength="100" required>
+            <div class="form-grid">
+              <div><label for="product-category">หมวดหมู่</label><select id="product-category"><option value="cake">เค้ก</option><option value="bread">ขนมปัง & ครัวซองต์</option><option value="cookie">คุกกี้ & ขนมชิ้นเล็ก</option></select></div>
+              <div><label for="product-price">ราคา (บาท) <span>*</span></label><input id="product-price" type="number" min="0" max="1000000" step="0.01" required></div>
+            </div>
+            <div class="form-grid">
+              <div><label for="product-unit">หน่วย</label><input id="product-unit" maxlength="30" value="ชิ้น" placeholder="ชิ้น / กล่อง / ก้อน"></div>
+              <div><label for="product-badge">ป้ายกำกับ</label><input id="product-badge" maxlength="30" placeholder="ขายดี / เมนูใหม่"></div>
+            </div>
+            <label for="product-image-url">ลิงก์รูปภาพ</label>
+            <input id="product-image-url" type="url" placeholder="https://...">
+            <label for="product-image-file">หรือเลือกรูปจากเครื่อง (ไม่เกิน 5 MB)</label>
+            <input id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp">
+            <img class="image-preview" id="image-preview" alt="ตัวอย่างรูปเมนู" hidden>
+            <label for="product-description">รายละเอียด</label>
+            <textarea id="product-description" rows="3" maxlength="500" placeholder="รายละเอียดหรือส่วนผสม (ไม่บังคับ)"></textarea>
+            <label class="availability"><input id="product-available" type="checkbox" checked> เปิดขายและแสดงบนหน้าเว็บ</label>
+            <p class="form-message" id="editor-message" role="status"></p>
+            <div class="editor-actions"><button class="button button-primary" id="save-product" type="submit">บันทึกเมนู <span>↗</span></button><button class="button button-outline" id="cancel-edit" type="button" hidden>ยกเลิกแก้ไข</button></div>
+          </form>
+        </section>
+
+        <section class="admin-card product-manager">
+          <div class="admin-card-heading"><div><h2>เมนูทั้งหมด</h2><p id="product-count">กำลังโหลดเมนู…</p></div><button class="refresh-button" id="refresh-products" type="button" aria-label="โหลดเมนูใหม่">↻</button></div>
+          <div class="admin-product-list" id="admin-product-list" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="setup-notice" id="setup-notice" hidden>
+      <span class="setup-icon">♡</span>
+      <h2>เตรียมตั้งค่าฐานข้อมูลก่อนเปิดหลังบ้าน</h2>
+      <p>ทำตามหัวข้อ “ตั้งค่า Supabase” ใน README เพื่อสร้างตารางและใส่ URL กับ anon key ก่อน แล้วจึงเข้าสู่ระบบได้</p>
+      <a class="button button-outline" href="https://github.com/thanatpong90-max/nancybakery/blob/main/README.md" target="_blank" rel="noopener noreferrer">เปิดคู่มือตั้งค่า <span>↗</span></a>
+    </section>
+  </main>
+  <div class="toast" id="admin-toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js?v=38db32f"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff9f4">
+  <meta name="robots" content="noindex, nofollow">
+  <title>หลังบ้าน NanCy Bakery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <div class="announcement"><span>♡</span> พื้นที่จัดการร้าน สำหรับเจ้าของ NanCy Bakery <span>♡</span></div>
+    <nav class="navbar wrap" aria-label="เมนูหลัก">
+      <a class="brand" href="index.html">
+        <img src="./โลโก้เบเกอรี่%20NanCy%20แสนหวาน.png" alt="โลโก้ NanCy Bakery">
+        <span class="brand-copy"><strong>NanCy</strong><small>BAKERY · แสนหวาน</small></span>
+      </a>
+      <a class="button button-outline admin-back" href="index.html">← กลับหน้าร้าน</a>
+    </nav>
+  </header>
+
+  <main class="admin-main wrap">
+    <section class="admin-login" id="login-panel">
+      <div class="admin-intro">
+        <span class="eyebrow"><i></i> OWNER ACCESS</span>
+        <h1>จัดการร้าน<br><em>NanCy Bakery</em></h1>
+        <p>เข้าสู่ระบบเพื่อเพิ่ม แก้ไข หรือซ่อนเมนูขนม</p>
+      </div>
+      <form class="admin-login-form" id="login-form">
+        <h2>เข้าสู่ระบบเจ้าของร้าน</h2>
+        <label for="login-email">อีเมล</label>
+        <input id="login-email" type="email" autocomplete="username" required>
+        <label for="login-password">รหัสผ่าน</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary" type="submit">เข้าสู่ระบบ <span>↗</span></button>
+        <p class="form-message" id="login-message" role="status"></p>
+      </form>
     </section>
 
     <section class="admin-dashboard" id="dashboard" hidden>
