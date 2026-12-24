@@ -246,10 +246,10 @@ passwordSetupForm.addEventListener("submit", async event => {
     if (!data.user) throw new Error("ไม่พบข้อมูลบัญชีเจ้าของร้าน");
     await verifyOwner(data.user);
     currentUser = data.user;
+    await loadProducts();
     passwordSetupForm.hidden = true;
     setLoggedIn(true);
     setMessage(passwordMessage, "");
-    await loadProducts();
   } catch (error) {
     setMessage(passwordMessage, error.message || "บันทึกรหัสผ่านไม่สำเร็จ");
   } finally {
