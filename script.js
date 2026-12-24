@@ -5,6 +5,17 @@ const cartItems = document.querySelector("#cart-items");
 const cartOverlay = document.querySelector("#cart-overlay");
 const toast = document.querySelector("#toast");
 let toastTimer;
+const CATEGORY_LABELS = {
+  cake: "CAKE · เค้ก",
+  bread: "BAKERY · ขนมอบ",
+  cookie: "COOKIE · คุกกี้"
+};
+const CATEGORY_NAMES = {
+  all: "ทั้งหมด",
+  cake: "เค้ก",
+  bread: "ขนมปัง & ครัวซองต์",
+  cookie: "คุกกี้ & ขนมชิ้นเล็ก"
+};
 
 function showToast(message) {
   toast.textContent = message;
@@ -39,16 +50,130 @@ function renderCart() {
     cartItems.innerHTML = '<div class="empty-cart"><span>♡</span><p>ยังไม่มีขนมในตะกร้าเลย</p><small>เลือกขนมชิ้นโปรด แล้วกลับมาหาเรานะ</small></div>';
     return;
   }
-  cartItems.innerHTML = [...cart.entries()].map(([id, item]) => `
-    <div class="cart-row">
-      <div><h3>${item.name}</h3><span class="row-price">฿${item.price.toLocaleString("th-TH")} / ชิ้น</span></div>
-      <div class="quantity">
-        <button data-change="-1" data-id="${id}" aria-label="ลดจำนวน${item.name}">−</button>
-        <span>${item.quantity}</span>
-        <button data-change="1" data-id="${id}" aria-label="เพิ่มจำนวน${item.name}">+</button>
-      </div>
-    </div>`).join("");
+  cartItems.replaceChildren();
+  for (const [id, item] of cart) {
+    const row = document.createElement("div");
+    row.className = "cart-row";
+    const details = document.createElement("div");
+    const name = document.createElement("h3");
+    name.textContent = item.name;
+    const price = document.createElement("span");
+    price.className = "row-price";
+    price.textContent = `฿${item.price.toLocaleString("th-TH")} / ชิ้น`;
+    details.append(name, price);
+    const quantity = document.createElement("div");
+    quantity.className = "quantity";
+    for (const [amount, label] of [[-1, "ลดจำนวน"], [1, "เพิ่มจำนวน"]]) {
+      const button = document.createElement("button");
+      button.dataset.change = String(amount);
+      button.dataset.id = id;
+      button.setAttribute("aria-label", `${label}${item.name}`);
+      button.textContent = amount < 0 ? "−" : "+";
+      quantity.append(button);
+      if (amount < 0) {
+        const countLabel = document.createElement("span");
+        countLabel.textContent = String(item.quantity);
+        quantity.append(countLabel);
+      }
+    }
+    row.append(details, quantity);
+    cartItems.append(row);
+  }
 }
+
+function createProductCard(product) {
+  const card = document.createElement("article");
+  card.className = "product-card";
+  card.dataset.category = product.category;
+  card.dataset.id = product.id;
+  card.dataset.name = product.name;
+  card.dataset.price = String(product.price);
+
+  const imageWrap = document.createElement("div");
+  imageWrap.className = "product-image";
+  const image = document.createElement("img");
+  image.src = product.image_url;
+  image.alt = product.name;
+  image.loading = "lazy";
+  const badge = document.createElement("span");
+  badge.className = `product-tag${product.badge ? "" : " tag-new"}`;
+  badge.textContent = product.badge || "โฮมเมด";
+  const addButton = document.createElement("button");
+  addButton.className = "quick-add";
+  addButton.setAttribute("aria-label", `เพิ่ม${product.name}ลงตะกร้า`);
+  addButton.textContent = "+";
+  addButton.addEventListener("click", () => addToCart(card));
+  imageWrap.append(image, badge, addButton);
+
+  const info = document.createElement("div");
+  info.className = "product-info";
+  const type = document.createElement("span");
+  type.className = "product-type";
+  type.textContent = CATEGORY_LABELS[product.category] || "BAKERY · ขนมอบ";
+  const name = document.createElement("h3");
+  name.textContent = product.name;
+  const bottom = document.createElement("div");
+  bottom.className = "product-bottom";
+  const price = document.createElement("span");
+  price.append(document.createTextNode(`฿${Number(product.price).toLocaleString("th-TH")} `));
+  const unit = document.createElement("small");
+  unit.textContent = `/ ${product.unit || "ชิ้น"}`;
+  price.append(unit);
+  const rating = document.createElement("span");
+  rating.className = "product-rating";
+  rating.textContent = "♡ โฮมเมด";
+  bottom.append(price, rating);
+  info.append(type, name, bottom);
+  card.append(imageWrap, info);
+  return card;
+}
+
+function renderProductFilters(activeCategory = "all") {
+  const filters = document.querySelector(".filters");
+  filters.replaceChildren();
+  for (const [category, label] of Object.entries(CATEGORY_NAMES)) {
+    const button = document.createElement("button");
+    button.className = `filter${category === activeCategory ? " active" : ""}`;
+    button.dataset.category = category;
+    button.textContent = label;
+    if (category === "all") {
+      const count = document.createElement("span");
+      count.textContent = String(document.querySelectorAll(".product-card").length).padStart(2, "0");
+      button.append(" ", count);
+    }
+    button.addEventListener("click", () => {
+      filters.querySelector(".filter.active")?.classList.remove("active");
+      button.classList.add("active");
+      document.querySelectorAll(".product-card").forEach(card => {
+        card.hidden = category !== "all" && card.dataset.category !== category;
+      });
+    });
+    filters.append(button);
+  }
+}
+
+async function loadPublishedProducts() {
+  const { url, anonKey } = window.NANCY_SUPABASE_CONFIG || {};
+  if (!url || !anonKey || !window.supabase?.createClient) return;
+  const client = window.supabase.createClient(url, anonKey);
+  const { data, error } = await client
+    .from("products")
+    .select("id,name,category,price,unit,image_url,badge")
+    .eq("is_available", true)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.error("Could not load products from Supabase:", error.message);
+    return;
+  }
+  const grid = document.querySelector("#product-grid");
+  grid.replaceChildren(...data.map(createProductCard));
+  renderProductFilters();
+}
+
+loadPublishedProducts().catch(error => {
+  console.error("Could not load products from Supabase:", error);
+});
 
 function setCartOpen(open) {
   if (!open && cartOverlay.classList.contains("open")) {
@@ -110,5 +235,5 @@ document.querySelector("#checkout-button").addEventListener("click", () => {
   const lines = [...cart.values()].map(item => `• ${item.name} x${item.quantity} = ฿${(item.price * item.quantity).toLocaleString("th-TH")}`);
   const total = [...cart.values()].reduce((sum, item) => sum + item.price * item.quantity, 0);
   const message = `สวัสดีค่ะ NanCy Bakery ขอออเดอร์ขนมค่ะ\n${lines.join("\n")}\nรวม ฿${total.toLocaleString("th-TH")}`;
-  window.open(`https://line.me/R/msg/text/?${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  window.open(`https://line.me/R/msg/text/?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
 });
